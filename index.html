@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>ESSENUE APPS</title>
+  <style>
+    body{margin:0;font-family:Arial;background:#0b1437;color:#fff}
+    .wrap{max-width:520px;margin:auto;padding:18px}
+    .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+    .btn{display:inline-block;padding:10px 12px;border-radius:10px;background:#22c55e;color:#000;text-decoration:none;font-weight:800}
+    .btn2{display:inline-block;padding:10px 12px;border-radius:10px;background:#111b45;color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.15)}
+    .card{background:#0f1b4c;border-radius:14px;padding:14px;margin:12px 0;border:1px solid rgba(255,255,255,.10)}
+    input,select{width:100%;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:#0b1437;color:#fff}
+    .muted{color:#b8c1ff;font-size:13px}
+    .grid{display:grid;gap:12px;margin-top:12px}
+    .hr{height:1px;background:rgba(255,255,255,.10);margin:12px 0}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h2 style="margin:0">ESSENUE APPS</h2>
+        <div class="muted">Order via Web • Bayar transfer • Konfirmasi</div>
+      </div>
+      <a class="btn2" href="admin.html">Akses Admin</a>
+    </div>
+
+    <div class="card">
+      <div style="font-weight:900;margin-bottom:8px">Pilih Produk</div>
+      <select id="product"></select>
+      <div class="muted" id="pnote" style="margin-top:8px"></div>
+    </div>
+
+    <div class="card">
+      <div style="font-weight:900;margin-bottom:8px">Data Pemesan</div>
+      <div class="muted">Nama</div>
+      <input id="name" placeholder="contoh: Rafi" />
+      <div class="muted" style="margin-top:10px">No WhatsApp</div>
+      <input id="wa" placeholder="contoh: +62812xxxxxxx" />
+
+      <div class="hr"></div>
+
+      <div style="font-weight:900">Bayar ke Rekening:</div>
+      <div style="margin-top:6px;font-size:18px;font-weight:900">12345</div>
+      <div class="muted">A/n rafi</div>
+
+      <div class="muted" style="margin-top:10px">Ref/Note transfer (opsional)</div>
+      <input id="ref" placeholder="contoh: TRF 20:15" />
+
+      <div class="muted" style="margin-top:10px">Setelah transfer, klik tombol ini.</div>
+      <a class="btn" href="#" id="paidBtn">Saya sudah bayar</a>
+    </div>
+
+    <div class="muted" style="text-align:center;margin-top:14px">
+      Setelah klik, kamu akan diarahkan ke WhatsApp admin untuk konfirmasi manual.
+    </div>
+  </div>
+
+<script>
+  // ====== UBAH INI ======
+  const WA_NUMBER = "6282285891094"; // admin WA (tanpa +)
+  // ======================
+
+  const productEl = document.getElementById("product");
+  const pnote = document.getElementById("pnote");
+  let products = [];
+
+  async function loadProducts(){
+    const res = await fetch("./products.json?_=" + Date.now());
+    products = await res.json();
+
+    productEl.innerHTML = products.map((p,i)=>
+      `<option value="${i}">${p.name} — ${p.price}</option>`
+    ).join("");
+
+    showNote();
+  }
+
+  function showNote(){
+    const p = products[Number(productEl.value)];
+    pnote.textContent = p?.note || "";
+  }
+
+  productEl.addEventListener("change", showNote);
+
+  document.getElementById("paidBtn").addEventListener("click", (e)=>{
+    e.preventDefault();
+
+    const name = document.getElementById("name").value.trim();
+    const whatsapp = document.getElementById("wa").value.trim();
+    const ref = document.getElementById("ref").value.trim();
+    const p = products[Number(productEl.value)];
+
+    if(!name || !whatsapp){
+      alert("Isi: Nama + WhatsApp");
+      return;
+    }
+
+    const msg =
+`Halo Admin, saya sudah bayar.
+Nama: ${name}
+WA: ${whatsapp}
+Produk: ${p.name}
+Harga: ${p.price}
+Rek: 12345 a/n rafi
+Ref: ${ref || "-"}`;
+
+    window.location.href = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`;
+  });
+
+  loadProducts();
+</script>
+</body>
+</html>
